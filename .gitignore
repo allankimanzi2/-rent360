@@ -2,3 +2,6 @@
 node_modules/
 *.csv
 *.xlsx
+
+# Local configuration backups
+compose.yaml.bak
