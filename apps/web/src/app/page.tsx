@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import CinematicExperience from "@/components/marketing/CinematicExperience";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import ScrollProgress from "@/components/animations/ScrollProgress";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -109,6 +111,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-background">
+      <ScrollProgress />
 
       {effects && !reduceMotion && <CursorTrail />}
 
@@ -130,6 +133,9 @@ export default function Home() {
           <a href="#experience" className="hover:text-accent">
             Experience
           </a>
+          <a href="#cinematic" className="hover:text-accent">
+  Architecture
+</a>
           <a href="#portfolio" className="hover:text-accent">
             Portfolio
           </a>
@@ -165,6 +171,10 @@ export default function Home() {
             </a>
             <a href="#experience" onClick={() => setMenuOpen(false)}>
               Experience
+            </a>
+            <a href="#cinematic" onClick={() => setMenuOpen(false)}
+          >
+            Architecture
             </a>
             <a href="#portfolio" onClick={() => setMenuOpen(false)}>
               Portfolio
@@ -393,7 +403,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
+      <CinematicExperience />
       <section className="bg-[#c9edb4] px-6 py-20 text-[#101c18] md:px-12">
         <motion.div
           {...reveal}
@@ -401,7 +411,7 @@ export default function Home() {
         >
           <div>
             <p className="text-xs tracking-[0.25em]">
-              03 — YOUR NEXT MOVE
+              04 — YOUR NEXT MOVE
             </p>
 
             <h2 className="mt-6 font-serif text-[clamp(3.5rem,7vw,7rem)] leading-none">
