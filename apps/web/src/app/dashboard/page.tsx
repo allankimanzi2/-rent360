@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import {
   Building2,
@@ -224,47 +223,34 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <main className="min-h-screen bg-[#f5f3ec] text-[#101c18]">
-      <header className="flex items-center justify-between bg-[#101c18] px-6 py-5 text-white md:px-12">
-        <Link
-          href="/"
-          className="font-serif text-3xl text-[#c9edb4]"
-        >
-          rent360.
-        </Link>
-
-        <span className="text-sm text-white/60">
-          Owner workspace
-        </span>
-      </header>
-
-      <div className="mx-auto max-w-[1600px] px-6 py-10 md:px-12">
-
+    <main>
+      <div className="mb-8">
         <p className="text-xs uppercase tracking-[0.2em] text-gray-500">
-          Workspace / Overview
+          Portfolio intelligence
         </p>
 
-        <h1 className="mt-4 font-serif text-5xl md:text-6xl">
+        <h1 className="mt-4 font-serif text-4xl md:text-6xl">
           Your portfolio, in focus.
         </h1>
 
-        <p className="mb-10 mt-3 text-gray-600">
+        <p className="mt-3 text-sm text-gray-600">
           A clearer perspective on every property.
         </p>
+      </div>
 
-        <Suspense fallback={
+      <Suspense
+        fallback={
           <div className="animate-pulse rounded-2xl bg-white p-10">
             Loading your portfolio...
           </div>
-        }>
-          <DashboardContent />
-        </Suspense>
+        }
+      >
+        <DashboardContent />
+      </Suspense>
 
-        <footer className="mt-12 border-t border-gray-200 py-6 text-sm text-gray-500">
-          Rent360 — Development workspace
-        </footer>
-
-      </div>
+      <footer className="mt-10 border-t border-gray-200 py-6 text-xs text-gray-500">
+        Rent360 — Demonstration workspace
+      </footer>
     </main>
   );
 }
