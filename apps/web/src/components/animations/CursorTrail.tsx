@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -14,47 +13,33 @@ export default function CursorTrail() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d");
-
     if (!ctx) return;
 
     const media = window.matchMedia(
       "(pointer: fine) and (prefers-reduced-motion: no-preference)"
     );
 
-    if (!media.matches) return;
-
     let points: Point[] = [];
     let frame = 0;
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas.width = window.innerWidth * ratio;
       canvas.height = window.innerHeight * ratio;
 
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-
-      points.push({
-        x: event.clientX,
-        y: event.clientY,
-        opacity: 1,
-      });
-
-      if (points.length > 35) points.shift();
+      points = [];
     };
 
     const animate = () => {
+      frame = 0;
+
       ctx.clearRect(
-        0,
-        0,
+        0, 0,
         window.innerWidth,
         window.innerHeight
       );
@@ -66,37 +51,76 @@ export default function CursorTrail() {
         const previous = points[i - 1];
         const current = points[i];
 
+        if (
+          Math.hypot(
+            current.x - previous.x,
+            current.y - previous.y
+          ) > 100
+        ) continue;
+
         ctx.beginPath();
         ctx.moveTo(previous.x, previous.y);
         ctx.lineTo(current.x, current.y);
 
         ctx.strokeStyle =
-          `rgba(201, 237, 180, ${current.opacity * 0.65})`;
+          `rgba(201, 237, 180, ${current.opacity * 0.6})`;
 
         ctx.lineWidth = current.opacity * 2;
         ctx.stroke();
       }
 
       points = points
-        .map((point) => ({
+        .map(point => ({
           ...point,
-          opacity: point.opacity * 0.91,
+          opacity: point.opacity * 0.88,
         }))
-        .filter((point) => point.opacity > 0.02);
+        .filter(point => point.opacity > 0.02);
 
-      frame = requestAnimationFrame(animate);
+      if (points.length > 0 && media.matches) {
+        frame = requestAnimationFrame(animate);
+      }
+    };
+
+    const move = (event: PointerEvent) => {
+      if (!media.matches || event.pointerType !== "mouse") return;
+
+      points.push({
+        x: event.clientX,
+        y: event.clientY,
+        opacity: 1,
+      });
+
+      if (points.length > 24) points.shift();
+
+      if (!frame) {
+        frame = requestAnimationFrame(animate);
+      }
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      points = [];
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    };
+
+    const onPreferenceChange = () => {
+      if (!media.matches) stop();
     };
 
     resize();
-    animate();
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move);
+    window.addEventListener("blur", stop);
+    media.addEventListener("change", onPreferenceChange);
 
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", stop);
+      media.removeEventListener("change", onPreferenceChange);
     };
   }, []);
 

@@ -73,3 +73,67 @@ button, a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Living Architecture V2 */
+
+html {
+  scroll-padding-top: 24px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+@media (pointer: fine) {
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+#platform :focus-visible {
+  outline-color: #101c18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Living Architecture V2 */
+
+html {
+  scroll-padding-top: 24px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+@media (pointer: fine) {
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+#platform :focus-visible {
+  outline-color: #101c18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
