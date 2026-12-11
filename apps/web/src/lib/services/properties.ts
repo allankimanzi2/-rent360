@@ -1,4 +1,5 @@
 import "server-only";
+import { requireOwner } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 
 export interface PropertySummary {
@@ -12,6 +13,7 @@ export interface PropertySummary {
 }
 
 export async function getProperties() {
+  await requireOwner();
   const result = await getPool().query<PropertySummary>(`
     SELECT
       s.id::text AS id,

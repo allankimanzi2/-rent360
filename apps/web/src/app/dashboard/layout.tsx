@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
+
 import WorkspaceShell from "@/components/dashboard/WorkspaceShell";
+import { requireOwner } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Workspace | Rent360",
-  description: "Rent360 property management workspace.",
+  description: "Private property management workspace.",
   robots: {
     index: false,
     follow: false,
@@ -16,9 +18,9 @@ function WorkspaceLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#101c18]">
       <div className="text-center">
-        <h1 className="font-serif text-5xl text-[#c9edb4]">
+        <p className="font-serif text-5xl text-[#c9edb4]">
           rent360.
-        </h1>
+        </p>
 
         <div className="mx-auto mt-8 h-7 w-7 animate-spin rounded-full border-2 border-[#c9edb4]/20 border-t-[#c9edb4]" />
 
@@ -30,6 +32,20 @@ function WorkspaceLoading() {
   );
 }
 
+async function ProtectedWorkspace({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const user = await requireOwner();
+
+  return (
+    <WorkspaceShell user={user}>
+      {children}
+    </WorkspaceShell>
+  );
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -37,9 +53,9 @@ export default function DashboardLayout({
 }) {
   return (
     <Suspense fallback={<WorkspaceLoading />}>
-      <WorkspaceShell>
+      <ProtectedWorkspace>
         {children}
-      </WorkspaceShell>
+      </ProtectedWorkspace>
     </Suspense>
   );
 }

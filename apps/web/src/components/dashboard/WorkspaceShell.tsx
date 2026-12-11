@@ -1,5 +1,7 @@
 "use client";
-
+import { logout } from "@/app/actions/auth";
+import type { SessionUser } from "@/lib/auth/session";
+import { LogOut } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -53,11 +55,19 @@ const planned = [
 
 export default function WorkspaceShell({
   children,
+  user,
 }: {
   children: ReactNode;
+  user: SessionUser;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const initials = user.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map(part => part[0].toUpperCase())
+  .join("");
 
   const currentPage =
     navigation.find(
@@ -152,6 +162,25 @@ export default function WorkspaceShell({
         </nav>
 
         <div className="mt-auto pt-10">
+        <div className="mb-5 rounded-xl border border-white/10 p-3">
+  <p className="truncate text-sm font-medium text-white">
+    {user.name}
+  </p>
+
+  <p className="mt-1 truncate text-xs text-white/45">
+    {user.email}
+  </p>
+
+  <form action={logout} className="mt-4">
+    <button
+      type="submit"
+      className="flex w-full items-center gap-3 rounded-lg bg-white/5 px-3 py-3 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-[#c9edb4]"
+    >
+      <LogOut size={16} />
+      Sign out
+    </button>
+  </form>
+</div>
           <Link
             href="/"
             className="flex items-center justify-between border-t border-white/10 px-3 pt-5 text-sm text-white/60 hover:text-[#c9edb4]"
@@ -236,7 +265,7 @@ export default function WorkspaceShell({
             </span>
 
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#101c18] text-xs font-semibold text-[#c9edb4]">
-              AK
+            {initials}
             </div>
           </div>
 

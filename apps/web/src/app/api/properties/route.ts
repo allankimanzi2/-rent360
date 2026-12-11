@@ -1,9 +1,25 @@
 import { connection } from "next/server";
 import { getProperties } from "@/lib/services/properties";
+import { getSessionUser } from "@/lib/auth/session";
 
 export async function GET() {
   await connection();
+  const user = await getSessionUser();
 
+  if (!user || user.role !== "owner") {
+    return Response.json(
+      {
+        success: false,
+        message: "Unauthorized",
+      },
+      {
+        status: 401,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
+  }
   try {
     const properties = await getProperties();
 

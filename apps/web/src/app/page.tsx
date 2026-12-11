@@ -179,8 +179,8 @@ export default function Home() {
             <a href="#portfolio" onClick={() => setMenuOpen(false)}>
               Portfolio
             </a>
-            <Link href="/dashboard">
-              Open dashboard
+            <Link href="/login">
+              Sign in
             </Link>
           </div>
         )}

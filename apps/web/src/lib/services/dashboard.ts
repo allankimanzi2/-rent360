@@ -1,4 +1,5 @@
 import "server-only";
+import { requireOwner } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 
 export interface DashboardSummary {
@@ -15,6 +16,7 @@ export interface DashboardSummary {
 }
 
 export async function getDashboardSummary() {
+  await requireOwner();
   const result = await getPool().query<DashboardSummary>(`
     WITH active_units AS (
       SELECT u.*
