@@ -2,6 +2,7 @@
 import { logout } from "@/app/actions/auth";
 import type { SessionUser } from "@/lib/auth/session";
 import { LogOut } from "lucide-react";
+import { Receipt } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -49,6 +50,11 @@ const navigation = [
     label: "Leases",
     href: "/dashboard/leases",
     icon: FileText,
+  },
+  {
+    label: "Invoices",
+    href: "/dashboard/invoices",
+    icon: Receipt,
   },
   {
     label: "Agents",
