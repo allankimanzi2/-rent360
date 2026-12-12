@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Pencil } from "lucide-react";
+import { Plus, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -40,6 +40,25 @@ async function PropertyDetails({
 
   return (
     <main className="space-y-7">
+      <div className="flex flex-wrap justify-end gap-3">
+
+<Link
+  href={`/dashboard/properties/${property.id}/edit`}
+  className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-medium"
+>
+  <Pencil size={16} />
+  Edit property
+</Link>
+
+<Link
+  href={`/dashboard/units/new?property=${property.id}`}
+  className="inline-flex items-center gap-2 rounded-full bg-[#101c18] px-5 py-3 text-sm font-medium text-[#c9edb4]"
+>
+  <Plus size={18} />
+  Add rental unit
+</Link>
+
+</div>
       <div className="flex justify-end">
   <Link
     href={`/dashboard/properties/${property.id}/edit`}
@@ -133,8 +152,14 @@ async function PropertyDetails({
                   className="border-b border-gray-100 hover:bg-[#f5f3ec]"
                 >
                   <td className="py-5 pr-4 font-semibold">
-                    {unit.code}
-                  </td>
+  <Link
+    href={`/dashboard/units/${unit.id}/edit`}
+    className="inline-flex items-center gap-2 text-[#36513e] hover:underline"
+  >
+    {unit.code}
+    <Pencil size={13} />
+  </Link>
+</td>
 
                   <td className="py-5 pr-4">
                     {unit.bedrooms === 0
