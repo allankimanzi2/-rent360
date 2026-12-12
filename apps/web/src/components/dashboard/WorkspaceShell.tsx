@@ -71,12 +71,19 @@ const navigation = [
     href: "/dashboard/reconciliation",
     icon: ArrowLeftRight,
   },
+  {
+    label: "Expenses",
+    href: "/dashboard/expenses",
+    icon: Wallet,
+  },
+  {
+    label: "Maintenance",
+    href: "/dashboard/maintenance",
+    icon: Wrench,
+  },
 ];
 
 const planned = [
-  
-  { label: "Expenses", icon: Wallet },
-  { label: "Maintenance", icon: Wrench },
   { label: "Reports", icon: ChartColumn },
   { label: "Settings", icon: Settings },
 ];
