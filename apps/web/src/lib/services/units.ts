@@ -1,6 +1,7 @@
 import "server-only";
-import { requireOwner } from "@/lib/auth/session";
+
 import { getPool } from "@/lib/db";
+import { requireOwner } from "@/lib/auth/session";
 
 export interface RentalUnit {
   id: string;
@@ -14,7 +15,8 @@ export interface RentalUnit {
 }
 
 export async function getUnits(propertyId?: string) {
-  await requireOwner();
+  const user = await requireOwner();
+
   const result = await getPool().query<RentalUnit>(`
     SELECT
       u.id::text AS id,
@@ -28,6 +30,7 @@ export async function getUnits(propertyId?: string) {
         SELECT 1
         FROM leases l
         WHERE l.unit_id = u.id
+          AND l.workspace_id = $1
           AND l.start_date <=
             (NOW() AT TIME ZONE 'Africa/Nairobi')::date
           AND (
@@ -37,13 +40,21 @@ export async function getUnits(propertyId?: string) {
           )
       ) AS occupied
     FROM units u
-    JOIN properties p ON p.id = u.property_id
-    LEFT JOIN agents a ON a.id = u.agent_id
-    WHERE NOT u.archived
+    JOIN properties p
+      ON p.id = u.property_id
+      AND p.workspace_id = $1
+    LEFT JOIN agents a
+      ON a.id = u.agent_id
+      AND a.workspace_id = $1
+    WHERE u.workspace_id = $1
+      AND NOT u.archived
       AND NOT p.archived
-      AND ($1::bigint IS NULL OR u.property_id = $1::bigint)
+      AND (
+        $2::bigint IS NULL
+        OR u.property_id = $2::bigint
+      )
     ORDER BY p.name, u.code
-  `, [propertyId ?? null]);
+  `, [user.workspace_id, propertyId ?? null]);
 
   return result.rows;
 }

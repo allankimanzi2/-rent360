@@ -1,6 +1,7 @@
 import "server-only";
-import { requireOwner } from "@/lib/auth/session";
+
 import { getPool } from "@/lib/db";
+import { requireOwner } from "@/lib/auth/session";
 
 export interface DashboardSummary {
   total_properties: number;
@@ -16,30 +17,37 @@ export interface DashboardSummary {
 }
 
 export async function getDashboardSummary() {
-  await requireOwner();
+  const user = await requireOwner();
+
   const result = await getPool().query<DashboardSummary>(`
     WITH active_units AS (
       SELECT u.*
       FROM units u
-      JOIN properties p ON p.id = u.property_id
-      WHERE NOT u.archived AND NOT p.archived
+      JOIN properties p
+        ON p.id = u.property_id
+        AND p.workspace_id = $1
+      WHERE u.workspace_id = $1
+        AND NOT u.archived
+        AND NOT p.archived
     ),
     occupied AS (
       SELECT DISTINCT l.unit_id
       FROM leases l
       JOIN active_units u ON u.id = l.unit_id
-      WHERE l.start_date <=
-        (NOW() AT TIME ZONE 'Africa/Nairobi')::date
-      AND (
-        l.end_date IS NULL OR
-        l.end_date >=
+      WHERE l.workspace_id = $1
+        AND l.start_date <=
           (NOW() AT TIME ZONE 'Africa/Nairobi')::date
-      )
+        AND (
+          l.end_date IS NULL
+          OR l.end_date >=
+            (NOW() AT TIME ZONE 'Africa/Nairobi')::date
+        )
     )
     SELECT
-      (SELECT COUNT(*)::int
-       FROM properties WHERE NOT archived)
-        AS total_properties,
+      (
+        SELECT COUNT(*)::int FROM properties
+        WHERE workspace_id = $1 AND NOT archived
+      ) AS total_properties,
 
       COUNT(u.id)::int AS total_units,
 
@@ -61,21 +69,27 @@ export async function getDashboardSummary() {
       (COALESCE(SUM(u.monthly_rent), 0) * 12)::text
         AS annual_rent_potential,
 
-      (SELECT COUNT(*)::int FROM agents)
-        AS total_agents,
+      (
+        SELECT COUNT(*)::int FROM agents
+        WHERE workspace_id = $1
+      ) AS total_agents,
 
-      (SELECT COUNT(*)::int FROM tenants)
-        AS total_tenants,
+      (
+        SELECT COUNT(*)::int FROM tenants
+        WHERE workspace_id = $1
+      ) AS total_tenants,
 
-      (SELECT COUNT(*)::int
-       FROM repairs r
-       JOIN active_units au ON au.id = r.unit_id
-       WHERE r.status NOT IN ('completed', 'cancelled'))
-        AS open_repairs
+      (
+        SELECT COUNT(*)::int
+        FROM repairs r
+        JOIN active_units au ON au.id = r.unit_id
+        WHERE r.workspace_id = $1
+          AND r.status NOT IN ('completed', 'cancelled')
+      ) AS open_repairs
 
     FROM active_units u
     LEFT JOIN occupied o ON o.unit_id = u.id
-  `);
+  `, [user.workspace_id]);
 
   return result.rows[0];
 }

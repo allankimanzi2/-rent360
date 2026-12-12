@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -39,7 +40,15 @@ async function PropertyDetails({
 
   return (
     <main className="space-y-7">
-
+      <div className="flex justify-end">
+  <Link
+    href={`/dashboard/properties/${property.id}/edit`}
+    className="inline-flex items-center gap-3 rounded-full bg-[#101c18] px-5 py-3 text-sm text-[#c9edb4]"
+  >
+    <Pencil size={17} />
+    Edit property
+  </Link>
+</div>
       <Link
         href="/dashboard/properties"
         className="inline-flex items-center gap-2 text-sm text-[#526359] hover:text-[#101c18]"

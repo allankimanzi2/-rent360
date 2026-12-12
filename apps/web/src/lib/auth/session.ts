@@ -26,6 +26,8 @@ export interface SessionUser {
   name: string;
   email: string;
   role: "super_admin" | "owner" | "agent";
+  workspace_id: string | null;
+  workspace_name: string | null;
 }
 
 export async function createSession(userId: string) {
@@ -81,12 +83,21 @@ export const getSessionUser = cache(
         u.id::text AS id,
         u.name,
         u.email,
-        u.role
+        u.role,
+        u.workspace_id::text AS workspace_id,
+        w.name AS workspace_name
       FROM app_sessions s
-      JOIN app_users u ON u.id = s.user_id
+      JOIN app_users u
+        ON u.id = s.user_id
+      LEFT JOIN workspaces w
+        ON w.id = u.workspace_id
       WHERE s.token_hash = $1
         AND s.expires_at > NOW()
         AND u.active = true
+        AND (
+          u.role = 'super_admin'
+          OR w.active = true
+        )
       LIMIT 1
     `, [hashToken(token)]);
 
@@ -97,11 +108,18 @@ export const getSessionUser = cache(
 export async function requireOwner() {
   const user = await getSessionUser();
 
-  if (!user || user.role !== "owner") {
+  if (
+    !user ||
+    user.role !== "owner" ||
+    !user.workspace_id
+  ) {
     redirect("/login");
   }
 
-  return user;
+  return {
+    ...user,
+    workspace_id: user.workspace_id,
+  };
 }
 
 export async function destroySession() {

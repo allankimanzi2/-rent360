@@ -95,7 +95,7 @@ export default function WorkspaceShell({
           </p>
 
           <p className="mt-2 text-sm font-semibold text-white">
-            Demonstration portfolio
+          {user.workspace_name ?? "Workspace"}
           </p>
 
           <p className="mt-1 text-xs text-[#c9edb4]">
