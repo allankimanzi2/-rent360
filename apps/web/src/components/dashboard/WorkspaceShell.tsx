@@ -46,6 +46,11 @@ const navigation = [
     icon: Users,
   },
   {
+    label: "Leases",
+    href: "/dashboard/leases",
+    icon: FileText,
+  },
+  {
     label: "Agents",
     href: "/dashboard/agents",
     icon: Contact,
@@ -53,7 +58,6 @@ const navigation = [
 ];
 
 const planned = [
-  { label: "Leases", icon: FileText },
   { label: "Banking", icon: Landmark },
   { label: "Expenses", icon: Wallet },
   { label: "Maintenance", icon: Wrench },
