@@ -128,9 +128,15 @@ export default function InvoiceDirectory({
       </div>
 
       <div className="rounded-xl border border-[#d8e4d3] bg-[#e5eddf] p-4 text-xs leading-relaxed text-[#36513e]">
-        Payment reconciliation is not yet integrated.
-        Past-due figures represent invoices whose
-        due dates have passed, not verified arrears.
+      This directory displays original billed amounts.
+Visit the reconciliation workspace to review
+allocated payments and remaining balances.
+<Link
+  href="/dashboard/reconciliation"
+  className="ml-2 font-semibold underline"
+>
+  View payment balances
+</Link>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4">

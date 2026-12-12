@@ -2,7 +2,7 @@
 import { logout } from "@/app/actions/auth";
 import type { SessionUser } from "@/lib/auth/session";
 import { LogOut } from "lucide-react";
-import { Receipt } from "lucide-react";
+import { Receipt, ArrowLeftRight, } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -65,6 +65,11 @@ const navigation = [
     label: "Banking",
     href: "/dashboard/banking",
     icon: Landmark,
+  },
+  {
+    label: "Reconciliation",
+    href: "/dashboard/reconciliation",
+    icon: ArrowLeftRight,
   },
 ];
 
