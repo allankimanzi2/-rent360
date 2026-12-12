@@ -61,10 +61,15 @@ const navigation = [
     href: "/dashboard/agents",
     icon: Contact,
   },
+  {
+    label: "Banking",
+    href: "/dashboard/banking",
+    icon: Landmark,
+  },
 ];
 
 const planned = [
-  { label: "Banking", icon: Landmark },
+  
   { label: "Expenses", icon: Wallet },
   { label: "Maintenance", icon: Wrench },
   { label: "Reports", icon: ChartColumn },
