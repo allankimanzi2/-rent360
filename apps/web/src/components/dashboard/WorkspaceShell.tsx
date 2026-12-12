@@ -40,12 +40,20 @@ const navigation = [
     href: "/dashboard/units",
     icon: House,
   },
+  {
+    label: "Tenants",
+    href: "/dashboard/tenants",
+    icon: Users,
+  },
+  {
+    label: "Agents",
+    href: "/dashboard/agents",
+    icon: Contact,
+  },
 ];
 
 const planned = [
-  { label: "Tenants", icon: Users },
   { label: "Leases", icon: FileText },
-  { label: "Agents", icon: Contact },
   { label: "Banking", icon: Landmark },
   { label: "Expenses", icon: Wallet },
   { label: "Maintenance", icon: Wrench },
