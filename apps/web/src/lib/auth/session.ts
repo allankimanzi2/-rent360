@@ -55,7 +55,7 @@ export async function createSession(
       WHERE id = $1
         AND password_hash = $2
         AND active = true
-        AND role = 'owner'
+        AND role IN ('owner', 'agent')
         AND (
           locked_until IS NULL
           OR locked_until <= NOW()

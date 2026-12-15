@@ -28,5 +28,25 @@ export default function Page() {
 
   <span className="text-2xl">↗</span>
 </Link>
+<Link
+  href="/dashboard/settings/team"
+  className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white p-6 transition-colors hover:bg-[#e5eddf]"
+>
+  <div>
+    <p className="text-xs uppercase tracking-widest text-gray-500">
+      People and permissions
+    </p>
+
+    <h2 className="mt-2 font-serif text-3xl">
+      Team Management
+    </h2>
+
+    <p className="mt-2 text-sm text-gray-600">
+      Create agent accounts and manage workspace access.
+    </p>
+  </div>
+
+  <span className="text-2xl text-[#36513e]">↗</span>
+</Link>
   </main>;
 }

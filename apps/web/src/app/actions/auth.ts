@@ -103,7 +103,7 @@ export async function login(
     return genericError;
   }
 
-  if (user.role !== "owner") {
+  if (user.role !== "owner" && user.role !== "agent") {
     return genericError;
   }
 
@@ -116,7 +116,7 @@ export async function login(
     return genericError;
   }
 
-  redirect("/dashboard");
+  redirect(user.role === "agent" ? "/agent" : "/dashboard");
 }
 
 export async function logout() {
