@@ -1,0 +1,16 @@
+import {Suspense} from "react";
+import Link from "next/link";
+import {requireOwner} from "@/lib/auth/session";
+import {getPool} from "@/lib/db";
+import VerifiedRemittanceForms from "@/components/dashboard/VerifiedRemittanceForms";
+type Option={id:string;label:string};
+async function Content(){
+ const u=await requireOwner();const args=[u.workspace_id];const p=getPool();
+ const [d,b,v,i]=await Promise.all([
+ p.query<Option>(`SELECT r.id::text, a.name || ' / ' || r.reference || ' / ' || r.deposit_date::text || ' / KES ' || r.amount::text AS label FROM agent_remittances r JOIN agents a ON a.id=r.agent_id AND a.workspace_id=r.workspace_id WHERE r.workspace_id=$1 AND r.status='reviewed' AND NOT EXISTS(SELECT 1 FROM remittance_verifications v WHERE v.remittance_id=r.id) ORDER BY r.id DESC LIMIT 500`,args),
+ p.query<Option>(`SELECT b.id::text,b.external_id || ' / ' || b.posted_date::text || ' / KES ' || b.amount::text AS label FROM bank_transactions b WHERE b.workspace_id=$1 AND b.amount>0 AND NOT EXISTS(SELECT 1 FROM remittance_verifications v WHERE v.bank_transaction_id=b.id) AND NOT EXISTS(SELECT 1 FROM active_payment_allocations a WHERE a.workspace_id=b.workspace_id AND a.bank_transaction_id=b.id) ORDER BY b.posted_date DESC LIMIT 500`,args),
+ p.query<Option>(`SELECT r.id::text,r.reference || ' / ' || b.external_id || ' / Available KES ' || (b.amount-COALESCE((SELECT SUM(x.amount) FROM active_payment_allocations x WHERE x.workspace_id=b.workspace_id AND x.bank_transaction_id=b.id),0))::text AS label FROM remittance_verifications v JOIN agent_remittances r ON r.id=v.remittance_id AND r.workspace_id=v.workspace_id JOIN bank_transactions b ON b.id=v.bank_transaction_id AND b.workspace_id=v.workspace_id WHERE v.workspace_id=$1 ORDER BY v.verified_at DESC LIMIT 500`,args),
+ p.query<{id:string;code:string;agent:string;period:string;outstanding:string}>(`SELECT i.id::text,u.code,a.name AS agent,i.period::text,(i.amount-COALESCE((SELECT SUM(x.amount) FROM active_payment_allocations x WHERE x.workspace_id=i.workspace_id AND x.invoice_id=i.id),0))::text AS outstanding FROM invoices i JOIN leases l ON l.id=i.lease_id AND l.workspace_id=i.workspace_id JOIN units u ON u.id=l.unit_id AND u.workspace_id=l.workspace_id JOIN agents a ON a.id=u.agent_id AND a.workspace_id=u.workspace_id WHERE i.workspace_id=$1 AND NOT u.archived ORDER BY i.period DESC,i.id LIMIT 500`,args)]);
+ return <div className="space-y-6"><VerifiedRemittanceForms declarations={d.rows} deposits={b.rows} verified={v.rows}/><section className="rounded-3xl bg-white p-6 overflow-x-auto"><h2 className="font-serif text-2xl">Invoice directory</h2><table className="mt-4 w-full text-left text-sm"><thead><tr>{["ID","Unit","Agent","Period","Outstanding KES"].map(x=><th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{i.rows.map(x=><tr key={x.id} className="border-t"><td className="p-2">{x.id}</td><td>{x.code}</td><td>{x.agent}</td><td>{x.period}</td><td>{x.outstanding}</td></tr>)}</tbody></table></section></div>;
+}
+export default function Page(){return <main className="space-y-6"><Link href="/dashboard/remittances" className="text-sm">← Remittances</Link><h1 className="font-serif text-5xl">Verified remittances.</h1><Suspense fallback={<p>Loading financial records…</p>}><Content/></Suspense></main>}
