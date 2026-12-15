@@ -137,3 +137,65 @@ button {
     scroll-behavior: auto;
   }
 }
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body:has(#rent360-report) {
+    background: white !important;
+    color: black !important;
+  }
+
+  body *:has(#rent360-report) {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  body:has(#rent360-report)
+    > :not(:has(#rent360-report))
+    :not(#rent360-report) {
+    visibility: hidden;
+  }
+
+  body:has(#rent360-report)
+    > :not(:has(#rent360-report)):not(#rent360-report),
+  body *:has(#rent360-report)
+    > :not(:has(#rent360-report)):not(#rent360-report) {
+    display: none !important;
+  }
+
+  #rent360-report {
+    width: 100% !important;
+    font-size: 11px;
+  }
+
+  #rent360-report article,
+  #rent360-report tr {
+    break-inside: avoid;
+  }
+
+  #rent360-report thead {
+    display: table-header-group;
+  }
+
+  #rent360-report table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #rent360-report {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
