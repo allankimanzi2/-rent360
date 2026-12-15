@@ -276,7 +276,7 @@ export async function createExpense(
 
       const existing = await client.query(`
         SELECT id
-        FROM expenses
+        FROM active_expenses
         WHERE bank_transaction_id = $1
       `, [data.bank_transaction_id]);
 

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-
+import Link from "next/link";
 import ExpenseWorkspace
   from "@/components/dashboard/ExpenseWorkspace";
 
@@ -77,7 +77,27 @@ export default function Page() {
       <Suspense fallback={<p>Loading expenses...</p>}>
         <Content />
       </Suspense>
+      <Link
+  href="/dashboard/expenses/corrections"
+  className="mb-6 flex items-center justify-between gap-4 rounded-2xl bg-[#101c18] p-6 text-[#c9edb4] transition-colors hover:bg-[#192a23]"
+>
+  <div>
+    <p className="text-xs uppercase tracking-widest opacity-70">
+      Financial governance
+    </p>
 
+    <h2 className="mt-2 font-serif text-3xl">
+      Expense corrections
+    </h2>
+
+    <p className="mt-2 text-sm opacity-70">
+      Review expenditure history and correct
+      inaccurate financial records.
+    </p>
+  </div>
+
+  <span className="text-2xl">↗</span>
+</Link>
     </main>
   );
 }

@@ -32,9 +32,9 @@ export async function getExecutiveReport(year: number) {
         UNION ALL
         SELECT i.property_id,date_trunc('month',b.posted_date)::date,0,0,a.amount,0,0 FROM bills i JOIN active_payment_allocations a ON a.invoice_id=i.id AND a.workspace_id=$1 JOIN bank_transactions b ON b.id=a.bank_transaction_id AND b.workspace_id=a.workspace_id WHERE b.amount>0
         UNION ALL
-        SELECT e.property_id,date_trunc('month',e.incurred_date)::date,0,0,0,e.amount,0 FROM expenses e WHERE e.workspace_id=$1
+        SELECT e.property_id,date_trunc('month',e.incurred_date)::date,0,0,0,e.amount,0 FROM active_expenses e WHERE e.workspace_id=$1
         UNION ALL
-        SELECT e.property_id,date_trunc('month',b.posted_date)::date,0,0,0,0,e.amount FROM expenses e JOIN bank_transactions b ON b.id=e.bank_transaction_id AND b.workspace_id=e.workspace_id WHERE e.workspace_id=$1 AND b.amount<0 AND e.amount=abs(b.amount)
+        SELECT e.property_id,date_trunc('month',b.posted_date)::date,0,0,0,0,e.amount FROM active_expenses e JOIN bank_transactions b ON b.id=e.bank_transaction_id AND b.workspace_id=e.workspace_id WHERE e.workspace_id=$1 AND b.amount<0 AND e.amount=abs(b.amount)
       ), totals AS (
         SELECT property_id,period,sum(billed) billed,sum(allocated) allocated,sum(cash_received) cash_received,sum(expenses_incurred) expenses_incurred,sum(cash_expenses) cash_expenses
         FROM events WHERE period >= $2::date AND period < $3::date GROUP BY property_id,period

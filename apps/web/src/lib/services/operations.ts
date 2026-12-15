@@ -68,7 +68,7 @@ export async function getRepairs() {
       ON p.id = u.property_id
       AND p.workspace_id = r.workspace_id
 
-    LEFT JOIN expenses e
+    LEFT JOIN active_expenses e
       ON e.repair_id = r.id
       AND e.workspace_id = r.workspace_id
       AND e.property_id = p.id
@@ -96,7 +96,7 @@ export async function getExpenses() {
       e.amount::text,
       b.external_id
 
-    FROM expenses e
+    FROM active_expenses e
 
     JOIN properties p
       ON p.id = e.property_id
@@ -132,7 +132,7 @@ export async function getAvailableDebits() {
 
       AND NOT EXISTS (
         SELECT 1
-        FROM expenses e
+        FROM active_expenses e
         WHERE e.bank_transaction_id = b.id
           AND e.workspace_id = b.workspace_id
       )
@@ -181,7 +181,7 @@ export async function getPropertyFinance() {
           ), 0
         ) AS matched_expenses
 
-      FROM expenses
+      FROM active_expenses
 
       WHERE workspace_id = $1
 
