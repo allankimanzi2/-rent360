@@ -66,7 +66,7 @@ export async function getReconciliation() {
         ON b.id = t.account_id
         AND b.workspace_id = t.workspace_id
 
-      LEFT JOIN payment_allocations a
+      LEFT JOIN active_payment_allocations a
         ON a.bank_transaction_id = t.id
         AND a.workspace_id = t.workspace_id
 
@@ -116,7 +116,7 @@ export async function getReconciliation() {
         ON p.id = u.property_id
         AND p.workspace_id = i.workspace_id
 
-      LEFT JOIN payment_allocations a
+      LEFT JOIN active_payment_allocations a
         ON a.invoice_id = i.id
         AND a.workspace_id = i.workspace_id
 
@@ -137,7 +137,7 @@ export async function getReconciliation() {
         a.note,
         a.created_at::text
 
-      FROM payment_allocations a
+      FROM active_payment_allocations a
 
       JOIN bank_transactions b
         ON b.id = a.bank_transaction_id

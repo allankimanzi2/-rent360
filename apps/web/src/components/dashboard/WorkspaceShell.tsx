@@ -28,6 +28,7 @@ import {
   LogOut,
   Receipt,
   ArrowLeftRight,
+  History as HistoryIcon,
 } from "lucide-react";
 
 const navigation = [
@@ -75,6 +76,11 @@ const navigation = [
     label: "Reconciliation",
     href: "/dashboard/reconciliation",
     icon: ArrowLeftRight,
+  },
+  {
+    label: "Financial Audit",
+    href: "/dashboard/financial-audit",
+    icon: HistoryIcon,
   },
   {
     label: "Remittances",
@@ -210,7 +216,7 @@ export default function WorkspaceShell({
                   }`}
                 >
 
-                  <Icon
+                  < Icon
                     size={18}
                     className="shrink-0"
                   />

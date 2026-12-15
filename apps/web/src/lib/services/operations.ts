@@ -152,7 +152,7 @@ export async function getPropertyFinance() {
         u.property_id,
         SUM(a.amount) AS collected
 
-      FROM payment_allocations a
+      FROM active_payment_allocations a
 
       JOIN invoices i
         ON i.id = a.invoice_id

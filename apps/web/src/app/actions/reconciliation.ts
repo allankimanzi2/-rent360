@@ -109,7 +109,7 @@ export async function allocatePayment(
           SELECT
             t.amount - COALESCE((
               SELECT SUM(a.amount)
-              FROM payment_allocations a
+              FROM active_payment_allocations a
               WHERE a.bank_transaction_id = t.id
                 AND a.workspace_id = $1
             ), 0) >= $4::numeric
@@ -123,7 +123,7 @@ export async function allocatePayment(
           SELECT
             i.amount - COALESCE((
               SELECT SUM(a.amount)
-              FROM payment_allocations a
+              FROM active_payment_allocations a
               WHERE a.invoice_id = i.id
                 AND a.workspace_id = $1
             ), 0) >= $4::numeric
