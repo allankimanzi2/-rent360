@@ -30,9 +30,11 @@ export interface SessionUser {
   workspace_name: string | null;
 }
 
-export async function createSession(userId: string) {
+export async function createSession(
+  userId: string,
+  verifiedPasswordHash: string
+): Promise<boolean> {
   const token = randomBytes(32).toString("hex");
-
   const tokenHash = hashToken(token);
 
   const expiresAt = new Date(
@@ -40,24 +42,70 @@ export async function createSession(userId: string) {
   );
 
   const cookieStore = await cookies();
-
   const previous = cookieStore.get(COOKIE_NAME)?.value;
 
-  if (previous) {
-    await getPool().query(
-      "DELETE FROM app_sessions WHERE token_hash = $1",
-      [hashToken(previous)]
-    );
-  }
+  const client = await getPool().connect();
 
-  await getPool().query(`
-    INSERT INTO app_sessions (
-      token_hash,
-      user_id,
-      expires_at
-    )
-    VALUES ($1, $2, $3)
-  `, [tokenHash, userId, expiresAt]);
+  try {
+    await client.query("BEGIN");
+
+    const account = await client.query(`
+      SELECT id
+      FROM app_users
+      WHERE id = $1
+        AND password_hash = $2
+        AND active = true
+        AND role = 'owner'
+        AND (
+          locked_until IS NULL
+          OR locked_until <= NOW()
+        )
+        AND EXISTS (
+          SELECT 1
+          FROM workspaces w
+          WHERE w.id = app_users.workspace_id
+            AND w.active = true
+        )
+      FOR UPDATE
+    `, [userId, verifiedPasswordHash]);
+
+    if (!account.rowCount) {
+      await client.query("ROLLBACK");
+      return false;
+    }
+
+    if (previous) {
+      await client.query(`
+        DELETE FROM app_sessions
+        WHERE token_hash = $1
+      `, [hashToken(previous)]);
+    }
+
+    await client.query(`
+      INSERT INTO app_sessions (
+        token_hash,
+        user_id,
+        expires_at
+      )
+      VALUES ($1, $2, $3)
+    `, [tokenHash, userId, expiresAt]);
+
+    await client.query(`
+      UPDATE app_users
+      SET failed_attempts = 0,
+          locked_until = NULL,
+          updated_at = NOW()
+      WHERE id = $1
+    `, [userId]);
+
+    await client.query("COMMIT");
+
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -66,6 +114,8 @@ export async function createSession(userId: string) {
     path: "/",
     expires: expiresAt,
   });
+
+  return true;
 }
 
 export const getSessionUser = cache(
